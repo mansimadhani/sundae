@@ -1,58 +1,90 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  onAuthStateChanged,
+  signOut,
+  type User,
+} from "firebase/auth";
+import { auth } from "./firebase";
+
+import Auth from "./components/auth/Auth";
 import BottomNav, { type Page } from "./components/common/BottomNav";
 import Sidebar from "./components/common/Sidebar";
 import GroupModal from "./components/groups/GroupModal";
-import type { Group } from "./components/home/GroupCard";
 import Home from "./pages/Home";
 import GroupDetails from "./pages/GroupDetails";
 
-type AppGroup = Group & {
-  inviteCode: string;
-};
-
-// Temporary demo invitation directory.
-const demoInvites: AppGroup[] = [
-  {
-    id: "invite-1",
-    name: "coffee friends",
-    members: 3,
-    colors: ["#E8A07C", "#596A42"],
-    inviteCode: "CAFE42",
-  },
-];
+import {
+  createGroup,
+  lookupGroup,
+  joinGroup,
+  getUserGroups,
+  type AppGroup,
+} from "./services/groupService";
 
 function App() {
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
   const [activePage, setActivePage] = useState<Page>("Home");
 
-  const [groups, setGroups] = useState<AppGroup[]>([
-    {
-      id: "1",
-      name: "group 1",
-      members: 5,
-      colors: ["#DCE1C2", "#596A42"],
-      inviteCode: "GROUP1",
-    },
-    {
-      id: "2",
-      name: "weekend crew",
-      members: 4,
-      colors: ["#DCE1C2", "#596A42"],
-      inviteCode: "WEEKND",
-    },
-    {
-      id: "3",
-      name: "food friends",
-      members: 6,
-      colors: ["#E8A07C", "#596A42"],
-      inviteCode: "FOOD22",
-    },
-  ]);
+  const [groups, setGroups] = useState<AppGroup[]>([]);
+  const [groupsLoading, setGroupsLoading] = useState(false);
+  const [groupsError, setGroupsError] = useState("");
 
   const [selectedGroup, setSelectedGroup] =
     useState<AppGroup | null>(null);
 
   const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
+
+  // Listen for login and logout changes.
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthLoading(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  // Load the groups belonging to the signed-in user.
+  useEffect(() => {
+    if (!user) {
+      setGroups([]);
+      setSelectedGroup(null);
+      return;
+    }
+
+    let active = true;
+
+    setGroupsLoading(true);
+    setGroupsError("");
+
+    getUserGroups(user.uid)
+      .then((loadedGroups) => {
+        if (active) {
+          setGroups(loadedGroups);
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setGroupsError(
+            error instanceof Error
+              ? error.message
+              : "Couldn't load your groups."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setGroupsLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   // Navigate between the main pages.
   const handleNavigate = (page: Page) => {
@@ -60,81 +92,52 @@ function App() {
     setActivePage(page);
   };
 
-  // Add a newly created group with its default colors.
-  const handleCreateGroup = (newGroup: {
-    id: string;
-    name: string;
-    members: number;
-    inviteCode: string;
-  }) => {
-    const group: AppGroup = {
-      ...newGroup,
-      colors: ["#DCE1C2", "#596A42"],
-    };
+  // Create a group in Firestore.
+  const handleCreateGroup = async (name: string) => {
+    if (!user) {
+      throw new Error("Please sign in to create a group.");
+    }
+
+    const group = await createGroup(name, user.uid);
 
     setGroups((current) => [...current, group]);
     setSelectedGroup(group);
+
+    return group;
   };
 
-  // Check an invite code without joining the group.
-  const handleLookupGroup = (code: string) => {
-    const group = demoInvites.find(
-      (item) => item.inviteCode === code.trim().toUpperCase()
-    );
-
-    if (!group) {
-      return {
-        success: false,
-        message: "We couldn't find a group with that invite code.",
-      };
+  // Look up an invite code without joining the group.
+  const handleLookupGroup = async (code: string) => {
+    if (!user) {
+      throw new Error("Please sign in to join a group.");
     }
 
-    if (groups.some((item) => item.id === group.id)) {
-      return {
-        success: false,
-        message: "You're already a member of this group!",
-      };
-    }
-
-    return {
-      success: true,
-      message: group.name,
-    };
+    return await lookupGroup(code, user.uid);
   };
 
-  // Add the group after the user confirms.
-  const handleJoinGroup = (code: string) => {
-    const group = demoInvites.find(
-      (item) => item.inviteCode === code.trim().toUpperCase()
-    );
-
-    if (!group) {
-      return {
-        success: false,
-        message: "We couldn't find that group.",
-      };
+  // Join a group after the user confirms it.
+  const handleJoinGroup = async (code: string) => {
+    if (!user) {
+      throw new Error("Please sign in to join a group.");
     }
 
-    if (groups.some((item) => item.id === group.id)) {
-      return {
-        success: false,
-        message: "You're already a member of this group!",
-      };
-    }
+    const group = await joinGroup(code, user.uid);
 
-    const joinedGroup = {
-      ...group,
-      members: group.members + 1,
-    };
+    setGroups((current) => [...current, group]);
+    setSelectedGroup(group);
 
-    setGroups((current) => [...current, joinedGroup]);
-    setSelectedGroup(joinedGroup);
-
-    return {
-      success: true,
-      message: `You've joined ${group.name}!`,
-    };
+    return group;
   };
+
+  // Wait until Firebase checks whether a user is signed in.
+  if (authLoading) {
+    return <div className="auth-page">loading sundae...</div>;
+  }
+
+  // Show login or signup when the user is signed out.
+  if (!user) {
+    return <Auth />;
+  }
 
   return (
     <div className="app">
@@ -144,7 +147,16 @@ function App() {
       />
 
       <main className="main-content">
-        {selectedGroup ? (
+        {groupsLoading ? (
+          <div className="placeholder-page">
+            <p>loading your groups...</p>
+          </div>
+        ) : groupsError ? (
+          <div className="placeholder-page">
+            <h1>couldn't load your groups</h1>
+            <p>{groupsError}</p>
+          </div>
+        ) : selectedGroup ? (
           <GroupDetails
             groupName={selectedGroup.name}
             memberCount={selectedGroup.members}
@@ -171,7 +183,14 @@ function App() {
             {activePage === "Profile" && (
               <div className="placeholder-page">
                 <h1>my profile</h1>
-                <p>Your personal details and availability.</p>
+                <p>{user.email}</p>
+
+                <button
+                  className="auth-signout-button"
+                  onClick={() => signOut(auth)}
+                >
+                  sign out
+                </button>
               </div>
             )}
           </>

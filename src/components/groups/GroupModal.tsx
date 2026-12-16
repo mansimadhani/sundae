@@ -9,23 +9,13 @@ import {
   Copy,
   Check,
 } from "lucide-react";
+import type { AppGroup } from "../../services/groupService";
 
 interface GroupModalProps {
   onClose: () => void;
-  onCreate: (group: {
-    id: string;
-    name: string;
-    members: number;
-    inviteCode: string;
-  }) => void;
-  onLookup: (code: string) => {
-    success: boolean;
-    message: string;
-  };
-  onJoin: (code: string) => {
-    success: boolean;
-    message: string;
-  };
+  onCreate: (name: string) => Promise<AppGroup>;
+  onLookup: (code: string) => Promise<{ id: string; name: string }>;
+  onJoin: (code: string) => Promise<AppGroup>;
 }
 
 function GroupModal({
@@ -43,60 +33,74 @@ function GroupModal({
   const [copied, setCopied] = useState(false);
   const [joinMessage, setJoinMessage] = useState("");
   const [joinError, setJoinError] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  // Generate a six-character invite code.
-  const generateInviteCode = () => {
-    const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  // Create the group in Firestore.
+  const handleCreate = async () => {
+    if (!groupName.trim() || loading) return;
 
-    return Array.from(
-      { length: 6 },
-      () => characters[Math.floor(Math.random() * characters.length)]
-    ).join("");
-  };
+    setLoading(true);
 
-  // Create the group and pass it to App.
-  const handleCreate = () => {
-    if (!groupName.trim()) return;
+    try {
+      const group = await onCreate(groupName.trim());
 
-    const code = generateInviteCode();
-
-    onCreate({
-      id: Date.now().toString(),
-      name: groupName.trim(),
-      members: 1,
-      inviteCode: code,
-    });
-
-    setInviteCode(code);
-    setView("success");
+      setGroupName(group.name);
+      setInviteCode(group.inviteCode);
+      setCopied(false);
+      setView("success");
+    } catch (error) {
+      setJoinMessage(
+        error instanceof Error ? error.message : "Couldn't create your group."
+      );
+      setJoinError(true);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Look up the group before allowing the user to join.
-  const handleLookup = () => {
-    const result = onLookup(inviteCode);
+  const handleLookup = async () => {
+    if (!inviteCode.trim() || loading) return;
 
-    if (result.success) {
-      setGroupName(result.message);
-      setJoinMessage("");
-      setJoinError(false);
+    setLoading(true);
+    setJoinMessage("");
+    setJoinError(false);
+
+    try {
+      const group = await onLookup(inviteCode);
+
+      setGroupName(group.name);
       setView("confirm");
-    } else {
-      setJoinMessage(result.message);
+    } catch (error) {
+      setJoinMessage(
+        error instanceof Error ? error.message : "Couldn't find that group."
+      );
       setJoinError(true);
+    } finally {
+      setLoading(false);
     }
   };
 
   // Join only after the user confirms the group.
-  const handleJoin = () => {
-    const result = onJoin(inviteCode);
+  const handleJoin = async () => {
+    if (loading) return;
 
-    setJoinMessage(result.message);
-    setJoinError(!result.success);
+    setLoading(true);
 
-    if (result.success) {
+    try {
+      const group = await onJoin(inviteCode);
+
+      setJoinMessage(`You've joined ${group.name}!`);
+      setJoinError(false);
       setView("joined");
-    } else {
-      setView("join");
+    } catch (error) {
+      setJoinMessage(
+        error instanceof Error ? error.message : "Couldn't join that group."
+      );
+      setJoinError(true);
+      setView("confirm");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -109,8 +113,6 @@ function GroupModal({
       setCopied(false);
     }
   };
-
-  const inviteLink = `${window.location.origin}/join/${inviteCode}`;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -194,12 +196,18 @@ function GroupModal({
               autoFocus
             />
 
+            {joinError && (
+              <p className="modal-description" role="alert">
+                {joinMessage}
+              </p>
+            )}
+
             <button
               className="group-modal-submit"
               onClick={handleCreate}
-              disabled={!groupName.trim()}
+              disabled={!groupName.trim() || loading}
             >
-              create group
+              {loading ? "creating..." : "create group"}
             </button>
           </>
         )}
@@ -238,9 +246,9 @@ function GroupModal({
             <button
               className="group-modal-submit"
               onClick={handleLookup}
-              disabled={!inviteCode.trim()}
+              disabled={!inviteCode.trim() || loading}
             >
-              find group
+              {loading ? "searching..." : "find group"}
             </button>
           </>
         )}
@@ -262,11 +270,18 @@ function GroupModal({
               <p>You've been invited to join this group!</p>
             </div>
 
+            {joinError && (
+              <p className="modal-description" role="alert">
+                {joinMessage}
+              </p>
+            )}
+
             <button
               className="group-modal-submit"
               onClick={handleJoin}
+              disabled={loading}
             >
-              join {groupName}
+              {loading ? "joining..." : `join ${groupName}`}
             </button>
 
             <button
@@ -274,6 +289,7 @@ function GroupModal({
               onClick={() => {
                 setView("join");
                 setJoinMessage("");
+                setJoinError(false);
               }}
             >
               that's not the right group
@@ -289,23 +305,24 @@ function GroupModal({
 
             <h2>your group is ready!</h2>
             <p className="modal-description">
-              Share this invite code with your friends so they can join
+              Share this code with your friends so they can join
               <strong> {groupName}</strong>.
             </p>
 
-            <label>invite code</label>
+            <label>your invite code</label>
+
             <div className="invite-code-box">
               <span>{inviteCode}</span>
               <button onClick={handleCopy} className="copy-button">
                 {copied ? <Check size={17} /> : <Copy size={17} />}
-                {copied ? "copied" : "copy"}
+                {copied ? "copied!" : "copy code"}
               </button>
             </div>
 
-            <label>invite link</label>
-            <div className="invite-link-box">
-              <span>{inviteLink}</span>
-            </div>
+            <p className="modal-description">
+              Your friends can enter this code when they choose "join a group"
+              in Sundae.
+            </p>
 
             <button
               className="group-modal-submit"

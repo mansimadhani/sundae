@@ -1003,6 +1003,156 @@ button:focus-visible {
 }
 
 
+/* Authentication */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #FFEED6;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px;
+  background: #FFFAF1;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(48, 59, 37, 0.08);
+}
+
+.auth-card h1 {
+  font-family: "Lora", serif;
+  font-size: 32px;
+  color: #53633B;
+  text-align: center;
+  margin: 0 0 32px;
+}
+
+.auth-card h2 {
+  font-family: "Lora", serif;
+  color: #303B25;
+  font-size: 24px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.auth-card > p {
+  color: #777762;
+  font-size: 14px;
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-card label {
+  font-size: 13px;
+  color: #303B25;
+  margin-top: 8px;
+}
+
+.auth-card input {
+  padding: 13px 14px;
+  border: 1px solid #D3D9B8;
+  border-radius: 10px;
+  background: white;
+  font: inherit;
+  outline: none;
+}
+
+.auth-card input:focus {
+  border-color: #53633B;
+}
+
+.auth-card form > button {
+  margin-top: 18px;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #53633B;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.auth-card form > button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-error {
+  color: #B34B3D;
+  font-size: 13px;
+}
+
+.auth-switch {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 24px;
+  font-size: 13px;
+  color: #777762;
+}
+
+.auth-switch button {
+  border: none;
+  background: none;
+  color: #53633B;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+/* Centered Sundae branding on the auth screen */
+.auth-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.auth-logo img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.auth-logo h1 {
+  margin: 0;
+  font-family: "Lora", serif;
+  font-size: 34px;
+  color: #53633B;
+}
+
+/* Sign out button */
+.auth-signout-button {
+  margin-top: 28px;
+  padding: 12px 22px;
+  border: 1px solid #D3D9B8;
+  border-radius: 10px;
+  background: #FFFAF1;
+  color: #53633B;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.auth-signout-button:hover {
+  background: #D3D9B8;
+}
+
+
+
+
 @media (min-width: 768px) {
   .group-details-page {
     padding: 45px 45px 60px;
