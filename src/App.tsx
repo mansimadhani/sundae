@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react";
 import {
   onAuthStateChanged,
-  signOut,
   type User,
 } from "firebase/auth";
-import { auth } from "./firebase";
+import { doc, onSnapshot } from "firebase/firestore";
+import { auth, db } from "./firebase";
 
 import Auth from "./components/auth/Auth";
 import BottomNav, { type Page } from "./components/common/BottomNav";
@@ -13,6 +13,7 @@ import Sidebar from "./components/common/Sidebar";
 import GroupModal from "./components/groups/GroupModal";
 import Home from "./pages/Home";
 import GroupDetails from "./pages/GroupDetails";
+import Profile from "./pages/Profile";
 
 import {
   createGroup,
@@ -25,6 +26,7 @@ import {
 function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [firstName, setFirstName] = useState("");
 
   const [activePage, setActivePage] = useState<Page>("Home");
 
@@ -42,10 +44,51 @@ function App() {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthLoading(false);
+
+      // Always start at Home after authentication changes.
+      setActivePage("Home");
+      setSelectedGroup(null);
+      setIsGroupModalOpen(false);
     });
 
     return unsubscribe;
   }, []);
+
+  // Listen for the user's profile and first name.
+  useEffect(() => {
+    if (!user) {
+      setFirstName("");
+      return;
+    }
+
+    const profileRef = doc(db, "users", user.uid);
+
+    const unsubscribe = onSnapshot(
+      profileRef,
+      (snapshot) => {
+        if (snapshot.exists()) {
+          const profile = snapshot.data();
+          setFirstName(
+            profile.firstName ||
+            user.displayName?.split(" ")[0] ||
+            "there"
+          );
+        } else {
+          setFirstName(
+            user.displayName?.split(" ")[0] || "there"
+          );
+        }
+      },
+      (error) => {
+        console.error("Couldn't load user profile:", error);
+        setFirstName(
+          user.displayName?.split(" ")[0] || "there"
+        );
+      }
+    );
+
+    return unsubscribe;
+  }, [user]);
 
   // Load the groups belonging to the signed-in user.
   useEffect(() => {
@@ -129,6 +172,21 @@ function App() {
     return group;
   };
 
+  // Update the group name everywhere after settings are saved.
+  const handleGroupUpdated = (newName: string) => {
+    setGroups((current) =>
+      current.map((group) =>
+        group.id === selectedGroup?.id
+          ? { ...group, name: newName }
+          : group
+      )
+    );
+
+    setSelectedGroup((current) =>
+      current ? { ...current, name: newName } : current
+    );
+  };
+
   // Wait until Firebase checks whether a user is signed in.
   if (authLoading) {
     return <div className="auth-page">loading sundae...</div>;
@@ -158,15 +216,19 @@ function App() {
           </div>
         ) : selectedGroup ? (
           <GroupDetails
+            groupId={selectedGroup.id}
             groupName={selectedGroup.name}
             memberCount={selectedGroup.members}
             inviteCode={selectedGroup.inviteCode}
+            userId={user.uid}
             onBack={() => setSelectedGroup(null)}
+            onGroupUpdated={handleGroupUpdated}
           />
         ) : (
           <>
             {activePage === "Home" && (
               <Home
+                firstName={firstName}
                 groups={groups}
                 onOpenGroup={setSelectedGroup}
                 onAddGroup={() => setIsGroupModalOpen(true)}
@@ -181,17 +243,7 @@ function App() {
             )}
 
             {activePage === "Profile" && (
-              <div className="placeholder-page">
-                <h1>my profile</h1>
-                <p>{user.email}</p>
-
-                <button
-                  className="auth-signout-button"
-                  onClick={() => signOut(auth)}
-                >
-                  sign out
-                </button>
-              </div>
+              <Profile user={user} />
             )}
           </>
         )}

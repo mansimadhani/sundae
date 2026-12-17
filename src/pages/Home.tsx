@@ -9,6 +9,7 @@ import GroupCard, {
 } from "../components/home/GroupCard";
 
 interface HomeProps {
+  firstName: string;
   groups: (Group & { inviteCode: string })[];
   onOpenGroup: (group: Group & { inviteCode: string }) => void;
   onAddGroup: () => void;
@@ -33,12 +34,17 @@ const upcomingEvents: Event[] = [
   },
 ];
 
-function Home({ groups, onOpenGroup, onAddGroup }: HomeProps) {
+function Home({
+  firstName,
+  groups,
+  onOpenGroup,
+  onAddGroup,
+}: HomeProps) {
   return (
     <div className="home-page">
       <header className="home-header">
         <Logo size="large" />
-        <h1>welcome, Alex!</h1>
+        <h1 className="page-title">hello, {firstName}!</h1>
       </header>
 
       <section className="home-section">
@@ -68,7 +74,7 @@ function Home({ groups, onOpenGroup, onAddGroup }: HomeProps) {
       </section>
 
       <button className="add-group-button" onClick={onAddGroup}>
-        + Add group
+        add group
       </button>
     </div>
   );

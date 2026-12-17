@@ -1,6 +1,7 @@
 
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -17,7 +18,27 @@ export interface AppGroup {
   inviteCode: string;
 }
 
+export interface GroupSettings {
+  name: string;
+  location: string;
+  radius: string;
+  minimumVotes: string;
+}
+
+export interface GroupMember {
+  userId: string;
+  role: "owner" | "member";
+  joinedAt: unknown;
+}
+
 const DEFAULT_COLORS = ["#DCE1C2", "#596A42"];
+
+const DEFAULT_SETTINGS: GroupSettings = {
+  name: "",
+  location: "Austin, TX",
+  radius: "8 miles",
+  minimumVotes: "3 people",
+};
 
 // Generate a six-character invite code.
 function generateInviteCode() {
@@ -54,6 +75,9 @@ export async function createGroup(
     createdBy: userId,
     createdAt: serverTimestamp(),
     colors: DEFAULT_COLORS,
+    location: DEFAULT_SETTINGS.location,
+    radius: DEFAULT_SETTINGS.radius,
+    minimumVotes: DEFAULT_SETTINGS.minimumVotes,
   });
 
   batch.set(memberRef, {
@@ -151,7 +175,6 @@ export async function joinGroup(
 
   await batch.commit();
 
-  // Read the group after membership has been created.
   const groupSnapshot = await getDoc(doc(db, "groups", groupId));
 
   if (!groupSnapshot.exists()) {
@@ -172,6 +195,76 @@ export async function joinGroup(
   };
 }
 
+// Load the current settings for a group.
+export async function getGroupSettings(
+  groupId: string
+): Promise<GroupSettings> {
+  const groupSnapshot = await getDoc(doc(db, "groups", groupId));
+
+  if (!groupSnapshot.exists()) {
+    throw new Error("This group could not be found.");
+  }
+
+  const group = groupSnapshot.data();
+
+  return {
+    name: group.name ?? "",
+    location: group.location ?? DEFAULT_SETTINGS.location,
+    radius: group.radius ?? DEFAULT_SETTINGS.radius,
+    minimumVotes:
+      group.minimumVotes ?? DEFAULT_SETTINGS.minimumVotes,
+  };
+}
+
+// Save group settings and keep the invite-code group name in sync.
+export async function saveGroupSettings(
+  groupId: string,
+  inviteCode: string,
+  settings: GroupSettings
+): Promise<void> {
+  const groupRef = doc(db, "groups", groupId);
+  const inviteRef = doc(db, "inviteCodes", inviteCode);
+
+  const updatedSettings = {
+    name: settings.name.trim(),
+    location: settings.location.trim(),
+    radius: settings.radius,
+    minimumVotes: settings.minimumVotes,
+  };
+
+  if (!updatedSettings.name) {
+    throw new Error("Please enter a group name.");
+  }
+
+  const batch = writeBatch(db);
+
+  batch.update(groupRef, updatedSettings);
+  batch.update(inviteRef, {
+    groupName: updatedSettings.name,
+  });
+
+  await batch.commit();
+}
+
+// Load the actual members of a group.
+export async function getGroupMembers(
+  groupId: string
+): Promise<GroupMember[]> {
+  const membersSnapshot = await getDocs(
+    collection(db, "groups", groupId, "members")
+  );
+
+  return membersSnapshot.docs.map((memberDoc) => {
+    const data = memberDoc.data();
+
+    return {
+      userId: memberDoc.id,
+      role: data.role === "owner" ? "owner" : "member",
+      joinedAt: data.joinedAt,
+    };
+  });
+}
+
 // Load all groups that belong to the signed-in user.
 export async function getUserGroups(userId: string): Promise<AppGroup[]> {
   const userGroupsSnapshot = await getDocs(
@@ -180,19 +273,32 @@ export async function getUserGroups(userId: string): Promise<AppGroup[]> {
 
   const groups = await Promise.all(
     userGroupsSnapshot.docs.map(async (userGroupDoc) => {
-      const groupSnapshot = await getDoc(
-        doc(db, "groups", userGroupDoc.id)
+      const groupId = userGroupDoc.id;
+
+      // Check whether the user is still an actual member.
+      const membershipSnapshot = await getDoc(
+        doc(db, "groups", groupId, "members", userId)
       );
+
+      // Clean up stale group references after removal.
+      if (!membershipSnapshot.exists()) {
+        await deleteDoc(
+          doc(db, "users", userId, "groups", groupId)
+        );
+        return null;
+      }
+
+      const groupSnapshot = await getDoc(doc(db, "groups", groupId));
 
       if (!groupSnapshot.exists()) return null;
 
       const group = groupSnapshot.data();
       const membersSnapshot = await getDocs(
-        collection(db, "groups", userGroupDoc.id, "members")
+        collection(db, "groups", groupId, "members")
       );
 
       return {
-        id: userGroupDoc.id,
+        id: groupId,
         name: group.name,
         members: membersSnapshot.size,
         colors: group.colors ?? DEFAULT_COLORS,

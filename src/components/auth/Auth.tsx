@@ -1,16 +1,22 @@
-
 import { useState } from "react";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  updateProfile,
 } from "firebase/auth";
-import { auth } from "../../firebase";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+
+import { auth, db } from "../../firebase";
 import Logo from "../common/Logo";
 
 function Auth() {
   const [isLogin, setIsLogin] = useState(true);
+
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -24,12 +30,43 @@ function Auth() {
       if (isLogin) {
         await signInWithEmailAndPassword(auth, email, password);
       } else {
-        await createUserWithEmailAndPassword(auth, email, password);
+        const cleanFirstName = firstName.trim();
+        const cleanLastName = lastName.trim();
+
+        if (!cleanFirstName) {
+          throw new Error("Please enter your first name.");
+        }
+
+        // Create the Firebase Authentication account.
+        const credential = await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password,
+        );
+
+        const displayName = [cleanFirstName, cleanLastName]
+          .filter(Boolean)
+          .join(" ");
+
+        // Save the name to the Firebase Authentication profile.
+        await updateProfile(credential.user, {
+          displayName,
+        });
+
+        // Create the user's Firestore profile.
+        await setDoc(doc(db, "users", credential.user.uid), {
+          firstName: cleanFirstName,
+          lastName: cleanLastName,
+          displayName,
+          email: credential.user.email,
+          location: "",
+          photoURL: "",
+          availability: {},
+          createdAt: serverTimestamp(),
+        });
       }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
+      setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setLoading(false);
     }
@@ -39,18 +76,38 @@ function Auth() {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-logo">
-            <Logo size="large" />
-                <h1>sundae</h1>
+          <Logo size="large" />
+          <h1>sundae</h1>
         </div>
 
         <h2>{isLogin ? "welcome back!" : "create an account"}</h2>
-        <p>
-          {isLogin
-            ? "Sign in to start planning with your friends."
-            : "Join Sundae and make more time for your people."}
-        </p>
 
         <form onSubmit={handleSubmit}>
+          {!isLogin && (
+            <>
+              <label htmlFor="first-name">first name</label>
+              <input
+                id="first-name"
+                type="text"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                placeholder="Your first name"
+                autoComplete="given-name"
+                required
+              />
+
+              <label htmlFor="last-name">last name (optional)</label>
+              <input
+                id="last-name"
+                type="text"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                placeholder="Your last name"
+                autoComplete="family-name"
+              />
+            </>
+          )}
+
           <label htmlFor="email">email</label>
           <input
             id="email"
@@ -58,6 +115,7 @@ function Auth() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
+            autoComplete="email"
             required
           />
 
@@ -68,12 +126,18 @@ function Auth() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="At least 6 characters"
+            autoComplete={isLogin ? "current-password" : "new-password"}
+            minLength={6}
             required
           />
 
           {error && <p className="auth-error">{error}</p>}
 
-          <button type="submit" disabled={loading}>
+          <button
+            className="auth-submit-button"
+            type="submit"
+            disabled={loading}
+          >
             {loading
               ? "please wait..."
               : isLogin

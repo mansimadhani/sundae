@@ -5,23 +5,18 @@ interface SectionHeaderProps {
   title: string;
   actionLabel?: string;
   onAction?: () => void;
+  size?: "default" | "large";
 }
 
 function SectionHeader({
   title,
   actionLabel = "View all",
   onAction,
+  size = "default",
 }: SectionHeaderProps) {
   return (
-    <div className="section-header">
+    <div className={`section-header ${size === "large" ? "section-header-large" : ""}`}>
       <h2>{title}</h2>
-
-      {actionLabel && (
-        <button className="section-action" onClick={onAction}>
-          {actionLabel}
-          <ArrowRight size={15} />
-        </button>
-      )}
     </div>
   );
 }

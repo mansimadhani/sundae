@@ -1,0 +1,691 @@
+
+/* ========================================
+   PROFILE PAGE
+======================================== */
+
+.profile-page {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 22px 120px;
+  box-sizing: border-box;
+  background: #FFEED6;
+  color: #303B25;
+}
+
+.profile-header h1 {
+  font-size: clamp(32px, 7vw, 44px);
+  margin: 30px 0 0;
+  letter-spacing: -1.5px;
+  line-height: 1.2;
+}
+
+.profile-header p {
+  margin: 8px 0 0;
+  color: #777762;
+  font-size: 14px;
+}
+
+/* ========================================
+   PROFILE DETAILS
+======================================== */
+
+.profile-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.profile-card {
+  min-height: 110px;
+  box-sizing: border-box;
+  padding: 18px 20px;
+  background: #FFFAF1;
+  border: 1.5px solid #DAD9C4;
+  border-radius: 23px;
+}
+
+.profile-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.profile-card-heading h2 {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.profile-edit-button {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #596A42;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ========================================
+   FULL NAME
+======================================== */
+
+.profile-name-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profile-name-fields span {
+  font-size: 17px;
+  color: #596A42;
+}
+
+.profile-name-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.profile-input-group label {
+  color: #777762;
+  font-size: 12px;
+}
+
+.profile-input-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 0;
+  border: none;
+  border-bottom: 1px solid #DAD9C4;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  color: #596A42;
+
+}
+
+.profile-input-group input:focus {
+  border-bottom-color: #827148;
+}
+
+/* ========================================
+   LOCATION
+======================================== */
+
+.profile-location-search {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.profile-location-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  color: #827148;
+}
+
+.profile-location-input-wrapper input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 7px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #303B25;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.profile-location-input-wrapper input::placeholder {
+  color: #777762;
+}
+
+.profile-location-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #596A42;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.profile-location-results {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: -8px;
+  right: -8px;
+  z-index: 20;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid #DAD9C4;
+  border-radius: 13px;
+  background: #FFFAF1;
+  box-shadow: 0 8px 22px rgba(48, 59, 37, 0.14);
+  padding: 5px;
+}
+
+.profile-location-result {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #303B25;
+  text-align: left;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.profile-location-result:hover {
+  background: #F2F0E2;
+}
+
+.profile-search-status {
+  margin: 8px 0 0;
+  color: #777762;
+  font-size: 12px;
+}
+
+/* ========================================
+   ACCOUNT
+======================================== */
+
+.profile-account-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 17px 20px;
+  background: #FFFAF1;
+  border: 1.5px solid #DAD9C4;
+  border-radius: 23px;
+}
+
+.profile-account-card h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.profile-account-card p {
+  margin: 5px 0 0;
+  color: #777762;
+  font-size: 13px;
+}
+
+.profile-logout-button {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #D9362B;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ========================================
+   AVAILABILITY SECTION
+======================================== */
+
+.availability-section {
+  width: 100%;
+  margin-top: 38px;
+}
+
+.availability-section-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #303B25;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.availability-section-toggle h2 {
+  margin: 0;
+  font-family: "Lora", serif;
+  font-size: 29px;
+  font-weight: 500;
+}
+
+.availability-section-toggle p {
+  margin: 7px 0 0;
+  color: #777762;
+  font-size: 14px;
+}
+
+.availability-section-toggle > svg {
+  flex-shrink: 0;
+  color: #596A42;
+  transition: transform 0.2s ease;
+}
+
+.availability-section-toggle > svg.expanded {
+  transform: rotate(180deg);
+}
+
+.availability-content {
+  margin-top: 18px;
+}
+
+.availability-week-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.availability-week-navigation h3 {
+  margin: 10px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.availability-week-navigation p {
+  margin: 0;
+  color: #777762;
+  font-size: 12px;
+}
+
+/* ========================================
+   AVAILABILITY CALENDAR
+======================================== */
+
+.availability-calendar-scroll {
+  width: 100%;
+  max-height: 440px;
+  overflow-x: auto;
+  overflow-y: auto;
+  background: #FFFAF1;
+  border: 1.5px solid #DAD9C4;
+  border-radius: 22px;
+  padding: 16px 12px;
+  box-sizing: border-box;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  user-select: none;
+  -webkit-user-select: none;
+  scrollbar-width: thin;
+  scrollbar-color: #B4BB98 transparent;
+}
+
+.availability-calendar-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.availability-calendar-scroll::-webkit-scrollbar-thumb {
+  background: #B4BB98;
+  border-radius: 10px;
+}
+
+.availability-calendar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.availability-calendar {
+  width: 100%;
+  min-width: 620px;
+}
+
+/* STICKY DAY HEADERS */
+
+.availability-day-header {
+  position: sticky;
+  top: -16px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 58px repeat(7, minmax(0, 1fr));
+  align-items: center;
+  width: 100%;
+  height: 54px;
+  text-align: center;
+  background: #FFFAF1;
+  border-bottom: 1px solid #DAD9C4;
+}
+
+.availability-corner {
+  background: #FFFAF1;
+}
+
+.availability-day-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  color: #596A42;
+}
+
+.availability-day-heading span {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.availability-day-heading strong {
+  color: #303B25;
+  font-size: 15px;
+}
+
+/* TIME GRID */
+
+.availability-grid {
+  display: grid;
+  grid-template-columns: 58px repeat(7, minmax(0, 1fr));
+  width: 100%;
+  align-items: start;
+}
+
+.availability-time-column {
+  display: grid;
+  grid-template-rows: repeat(48, 30px) 30px;
+}
+
+.availability-time {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 7px;
+  box-sizing: border-box;
+  color: #777762;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.availability-end-time {
+  padding-top: 7px;
+}
+
+.availability-day-column {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(48, 30px);
+  min-width: 0;
+  border-top: 1px solid #DAD9C4;
+}
+
+.availability-slot {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-right: 1px solid #DAD9C4;
+  border-bottom: 1px solid #DAD9C4;
+  border-radius: 0;
+  background: transparent;
+  cursor: crosshair;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.availability-slot.selected {
+  background: #D3D9B8;
+}
+
+.availability-slot:hover {
+  background: #E5E8D4;
+}
+
+.availability-slot.selected:hover {
+  background: #C5CE9F;
+}
+
+/* TIME RANGE LABELS */
+
+
+.availability-day-column {
+  position: relative;
+}
+
+.availability-range-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px;
+  box-sizing: border-box;
+  color: #303B25;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+  white-space: normal;
+}
+
+
+/* ========================================
+   AVAILABILITY LEGEND
+======================================== */
+
+.availability-legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 15px;
+  color: #596A42;
+  font-size: 14px;
+}
+
+.availability-legend-swatch,
+.availability-legend-empty {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  border-radius: 5px;
+}
+
+.availability-legend-swatch {
+  border: 1px solid #A5AF79;
+  background: #D3D9B8;
+}
+
+.availability-legend-empty {
+  margin-left: 10px;
+  border: 1px solid #DAD9C4;
+  background: transparent;
+}
+
+/* ========================================
+   SAVE AND FEEDBACK
+======================================== */
+
+.profile-save-area {
+  width: 100%;
+}
+
+.profile-save-message {
+  margin: 17px 0 0;
+  font-size: 13px;
+  color: #596A42;
+}
+
+.profile-save-button {
+  width: 100%;
+  display: block;
+  margin: 38px auto 0;
+  padding: 19px;
+  border: none;
+  border-radius: 50px;
+  background: var(--peach);
+  color: #303B25;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.profile-save-button:hover {
+  opacity: 0.9;
+}
+
+.profile-save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 650px) {
+  .profile-page {
+    padding: 24px 22px 120px;
+  }
+
+  .profile-header {
+    margin-bottom: 30px;
+  }
+
+  .profile-header h1 {
+    font-size: clamp(32px, 7vw, 44px);
+  }
+
+  .profile-details-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .profile-card {
+    min-height: 90px;
+    padding: 16px 18px;
+  }
+
+  .profile-account-card {
+    padding: 15px 18px;
+  }
+
+  .availability-section {
+    margin-top: 32px;
+  }
+
+  .availability-section-toggle h2 {
+    font-size: 24px;
+  }
+
+  .availability-calendar-scroll {
+    max-height: 400px;
+    padding: 12px 8px;
+  }
+
+  .availability-calendar {
+    min-width: 620px;
+  }
+
+  .availability-day-header {
+    top: -12px;
+    grid-template-columns: 58px repeat(7, minmax(0, 1fr));
+  }
+
+  .availability-grid {
+    grid-template-columns: 58px repeat(7, minmax(0, 1fr));
+  }
+
+  .availability-day-heading span {
+    font-size: 11px;
+  }
+
+  .availability-day-heading strong {
+    font-size: 13px;
+  }
+
+  .availability-time {
+    font-size: 10px;
+  }
+
+  .availability-slot-range {
+    font-size: 9px;
+    max-width: 85px;
+  }
+
+  .availability-week-navigation {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .availability-save-button {
+    width: 100%;
+  }
+
+  .profile-save-button {
+    min-height: 60px;
+  }
+
+  .profile-card-heading h2,
+.profile-account-card h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #303B25;
+  font-family: "Lora", serif;
+}
+.profile-account-card p {
+  font-size: 16px;
+  font-weight: 400;
+  font-family: "DM Sans", sans-serif;
+  color: #596A42;
+  margin: 8px 0 0;
+}
+}
+/* ========================================
+   DESKTOP PAGE ALIGNMENT
+======================================== */
+
+@media (min-width: 768px) {
+  .profile-page {
+    max-width: 1100px;
+    padding: 45px 45px 60px;
+  }
+
+  .profile-header {
+    margin-bottom: 60px;
+  }
+
+  .profile-header h1 {
+    font-size: 48px;
+    margin-top: 32px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .profile-page {
+    padding-left: 65px;
+    padding-right: 65px;
+  }
+}

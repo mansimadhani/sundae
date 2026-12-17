@@ -1,0 +1,73 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@400;500;600;700&display=swap');
+
+/* ========================================
+   1. COLORS & GLOBAL STYLES
+======================================== */
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #293423;
+  background: #FFEED6;
+
+  /* Sundae color palette */
+  --cream: #FFEED6;
+  --sage: #D3D9B8;
+  --olive: #827148;
+  --peach: #E8A07C;
+
+  /* Supporting colors */
+  --text: #303B25;
+  --muted: #777762;
+  --white: #FFFAF1;
+  --dark-olive: #53633B;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--cream);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+h1, h2, h3, p {
+  margin-top: 0;
+}
+
+h1, h2, h3 {
+  font-family: 'Lora', serif;
+  font-weight: 500;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 3px;
+}
+
+/* ========================================
+   SHARED PAGE HEADINGS
+======================================== */
+
+.page-title {
+  font-family: "Lora", serif;
+  font-size: clamp(32px, 7vw, 44px);
+  font-weight: 500;
+  margin: 30px 0 0;
+  letter-spacing: -1.5px;
+  line-height: 1.2;
+  color: #303B25;
+}

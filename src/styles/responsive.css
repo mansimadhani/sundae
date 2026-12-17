@@ -1,0 +1,198 @@
+@media (min-width: 768px) {
+
+  /* Main layout */
+
+  .app {
+    min-height: 100vh;
+  }
+
+  .main-content {
+    width: calc(100% - 220px);
+    max-width: none;
+    min-height: 100vh;
+    margin-left: 220px;
+    padding-bottom: 30px;
+  }
+
+  .home-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 45px 45px 60px;
+  }
+
+  .home-header {
+    margin-bottom: 60px;
+  }
+
+  .home-header h1 {
+    font-size: 48px;
+    margin-top: 32px;
+  }
+
+  .home-section {
+    margin-bottom: 45px;
+  }
+
+  .section-header {
+    margin-bottom: 18px;
+  }
+
+  .section-header h2 {
+    font-size: 30px;
+  }
+
+  /* Events */
+
+  .event-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .event-card {
+    min-height: 175px;
+    padding: 24px;
+  }
+
+  .event-card-top h3 {
+    font-size: 25px;
+  }
+
+  /* Groups */
+
+  .group-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .group-card {
+    min-height: 95px;
+    padding: 16px 22px;
+  }
+
+  /* Hide mobile bottom navigation */
+
+  .bottom-nav {
+    display: none;
+  }
+
+  /* Desktop sidebar */
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 20;
+
+    width: 220px;
+    padding: 35px 22px;
+
+    background: var(--white);
+    border-right: 1px solid rgba(89, 106, 66, 0.10);
+  }
+
+  .sidebar-logo {
+    margin-bottom: 65px;
+    padding-left: 10px;
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sidebar-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    width: 100%;
+    padding: 14px 16px;
+
+    border: none;
+    border-radius: 30px;
+    background: transparent;
+
+    color: var(--olive);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+
+    transition: background 0.2s ease;
+  }
+
+  .sidebar-nav-item:hover {
+    background: rgba(232, 160, 124, 0.15);
+  }
+
+  .sidebar-nav-item.active {
+    background: #F6D8CA;
+    color: var(--text);
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 15px 5px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  /* Placeholder pages */
+
+  .placeholder-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 45px;
+  }
+
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 65px;
+    padding-left: 10px;
+   }
+
+.sidebar-wordmark {
+    font-family: 'Lora', serif;
+    font-size: 27px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -1px;
+  }
+}
+
+/* ========================================
+   EXTRA-WIDE DESKTOP
+======================================== */
+
+@media (min-width: 1200px) {
+
+  .main-content {
+    width: calc(100% - 240px);
+    margin-left: 240px;
+  }
+
+  .sidebar {
+    width: 240px;
+    padding: 40px 25px;
+  }
+
+  .home-page {
+    padding-left: 65px;
+    padding-right: 65px;
+  }
+
+  .event-list {
+    gap: 24px;
+  }
+
+  .group-list {
+    gap: 18px;
+  }
+}
+
