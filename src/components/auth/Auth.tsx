@@ -64,6 +64,11 @@ function Auth() {
           availability: {},
           createdAt: serverTimestamp(),
         });
+
+        await setDoc(doc(db, "publicProfiles", credential.user.uid), {
+          displayName,
+          photoURL: "",
+        });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");

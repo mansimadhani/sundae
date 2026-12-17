@@ -1,17 +1,10 @@
-
-import {
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent,
-} from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { signOut, updateProfile, type User } from "firebase/auth";
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { ChevronDown, MapPin } from "lucide-react";
 import { auth, db } from "../firebase";
 import Logo from "../components/common/Logo";
 import SectionHeader from "../components/common/SectionHeader";
-
 
 interface ProfileProps {
   user: User;
@@ -228,9 +221,9 @@ function Profile({ user }: ProfileProps) {
       try {
         const response = await fetch(
           `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
-            location
+            location,
           )}&count=6&language=en&format=json`,
-          { signal: controller.signal }
+          { signal: controller.signal },
         );
 
         const data = await response.json();
@@ -326,7 +319,7 @@ function Profile({ user }: ProfileProps) {
   function handleSlotPointerDown(
     event: PointerEvent<HTMLButtonElement>,
     dayKey: string,
-    slot: number
+    slot: number,
   ) {
     if (event.pointerType === "touch") {
       event.preventDefault();
@@ -372,8 +365,13 @@ function Profile({ user }: ProfileProps) {
           availability,
           updatedAt: serverTimestamp(),
         },
-        { merge: true }
+        { merge: true },
       );
+
+      await setDoc(doc(db, "publicProfiles", user.uid), {
+        displayName,
+        photoURL: user.photoURL || "",
+      });
 
       setEditingName(false);
       setEditingLocation(false);
@@ -397,7 +395,7 @@ function Profile({ user }: ProfileProps) {
         <h1 className="page-title">my profile</h1>
       </header>
 
-    <SectionHeader title="basic details"/>
+      <SectionHeader title="basic details" />
 
       <div className="profile-details-grid">
         <section className="profile-card">
@@ -459,9 +457,7 @@ function Profile({ user }: ProfileProps) {
                 <MapPin size={16} />
                 <input
                   value={location}
-                  onChange={(event) =>
-                    handleLocationChange(event.target.value)
-                  }
+                  onChange={(event) => handleLocationChange(event.target.value)}
                   placeholder="Search for your city..."
                 />
               </div>
@@ -518,13 +514,11 @@ function Profile({ user }: ProfileProps) {
       <section className="availability-section">
         <button
           className="availability-section-toggle"
-          onClick={() =>
-            setAvailabilityExpanded((current) => !current)
-          }
+          onClick={() => setAvailabilityExpanded((current) => !current)}
           aria-expanded={availabilityExpanded}
         >
           <div>
-            <SectionHeader title="my availability"/>
+            <SectionHeader title="my availability" />
             <p>When are you free this week?</p>
           </div>
 
@@ -629,9 +623,7 @@ function Profile({ user }: ProfileProps) {
       </section>
 
       <div className="profile-save-area">
-        {message && (
-          <p className="profile-save-message">{message}</p>
-        )}
+        {message && <p className="profile-save-message">{message}</p>}
 
         <button
           className="profile-save-button"
