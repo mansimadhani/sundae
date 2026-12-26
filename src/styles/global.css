@@ -65,7 +65,7 @@ button:focus-visible {
 .page-title {
   font-family: "Lora", serif;
   font-size: clamp(32px, 7vw, 44px);
-  font-weight: 500;
+  font-weight: 700;
   margin: 30px 0 0;
   letter-spacing: -1.5px;
   line-height: 1.2;

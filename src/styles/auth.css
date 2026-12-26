@@ -79,32 +79,50 @@
   border-color: #53633B;
 }
 
-/* Main auth button */
+/* Main auth button — Sundae chunky style */
+
 .auth-card form > .auth-submit-button {
   width: 100%;
+  min-height: 48px;
   margin-top: 18px;
-  padding: 14px 24px;
-  border: none;
-  border-radius: 999px;
+  padding: 13px 20px;
+
+  border: 2px solid #303B25;
+  border-radius: 20px;
+
   background: #E8A07C;
   color: #303B25;
-  font-family: "DM Sans", sans-serif;
-  font-size: 16px;
-  font-weight: 600;
+
+  box-shadow: 0 5px 0 #303B25;
+
+  font-family: "Lora", serif;
+  font-size: 14px;
+  font-weight: 700;
+
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
 }
 
 .auth-card form > .auth-submit-button:hover:not(:disabled) {
-  background: #D98F6B;
-  transform: translateY(-1px);
+  background: #E8A07C;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #303B25;
+}
+
+.auth-card form > .auth-submit-button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #303B25;
 }
 
 .auth-card form > .auth-submit-button:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
+  box-shadow: 0 5px 0 #303B25;
 }
-
 .auth-error {
   color: #B34B3D;
   font-size: 13px;

@@ -1,0 +1,71 @@
+/* Sundae UI tokens.
+   Palette = colour only  -> <html data-palette="sundae|strawberry|matcha|blueberry|lemon|night">
+   Look    = type + shape -> <html data-look="sticker|parlour|picnic">
+   With no attributes set you get the original Sundae palette and the sticker look.
+   All body-text pairs pass WCAG AA (4.5:1). */
+
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caveat:wght@500..700&family=DM+Mono:wght@500&family=DM+Sans:opsz,wght@9..40,400..800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..800,0..100,0..1&family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
+
+/* ---------- palettes ---------- */
+:root, [data-palette="sundae"] {
+  /* the original app colours. --su-muted is a darker olive than #827148 so small text passes AA */
+  --su-bg:#FFEED6; --su-surface:#FFF8EC; --su-ink:#303B25; --su-muted:#6E5F3A; --su-line:#827148;
+  --su-a1:#E8A07C; --su-a2:#D3D9B8; --su-a3:#F3DDB4; --su-deep:#53633B; --su-on-deep:#FFEED6;
+  --su-on-a:#303B25; --su-stroke:#303B25; --su-lipc:#303B25; color-scheme:light;
+}
+[data-palette="strawberry"] {
+  --su-bg:#FFF1F0; --su-surface:#FFFFFF; --su-ink:#4A2530; --su-muted:#8A5560; --su-line:#C98A95;
+  --su-a1:#F4889A; --su-a2:#FFD98A; --su-a3:#FBD6DB; --su-deep:#7A3346; --su-on-deep:#FFF1F0;
+  --su-on-a:#4A2530; --su-stroke:#4A2530; --su-lipc:#4A2530; color-scheme:light;
+}
+[data-palette="matcha"] {
+  --su-bg:#F2F3E4; --su-surface:#FBFBF4; --su-ink:#2B3622; --su-muted:#5F6A4E; --su-line:#8C9A6E;
+  --su-a1:#9DB86A; --su-a2:#F2B8A0; --su-a3:#DDE6C4; --su-deep:#4A5E33; --su-on-deep:#F2F3E4;
+  --su-on-a:#2B3622; --su-stroke:#2B3622; --su-lipc:#2B3622; color-scheme:light;
+}
+[data-palette="blueberry"] {
+  --su-bg:#EEF1FF; --su-surface:#FFFFFF; --su-ink:#1F2452; --su-muted:#565C8C; --su-line:#8C93C8;
+  --su-a1:#8D9AF7; --su-a2:#FFB8CB; --su-a3:#DCE0FF; --su-deep:#3A43A0; --su-on-deep:#EEF1FF;
+  --su-on-a:#1F2452; --su-stroke:#1F2452; --su-lipc:#1F2452; color-scheme:light;
+}
+[data-palette="lemon"] {
+  --su-bg:#FFF9E3; --su-surface:#FFFFFF; --su-ink:#3A3118; --su-muted:#73673F; --su-line:#B8A770;
+  --su-a1:#F6CF52; --su-a2:#A9D3EC; --su-a3:#FBEBB0; --su-deep:#6B5A1E; --su-on-deep:#FFF9E3;
+  --su-on-a:#3A3118; --su-stroke:#3A3118; --su-lipc:#3A3118; color-scheme:light;
+}
+[data-palette="night"] {
+  --su-bg:#1F1A26; --su-surface:#2B2433; --su-ink:#F7EEE4; --su-muted:#B8AAB9; --su-line:#6A5B74;
+  --su-a1:#F49AAA; --su-a2:#F5D28E; --su-a3:#3D3347; --su-deep:#F49AAA; --su-on-deep:#1F1A26;
+  --su-on-a:#1F1A26; --su-stroke:#F7EEE4; --su-lipc:#0E0B12; color-scheme:dark;
+}
+
+/* ---------- looks ---------- */
+:root, [data-look="sticker"] {
+  --su-font-h:'Bricolage Grotesque', 'DM Sans', sans-serif; --su-hw:720; --su-hl:-.025em; --su-fvs:normal;
+  --su-bw:2px; --su-bc:var(--su-stroke); --su-r:22px; --su-r2:14px; --su-lip:3px;
+  --su-card-shadow:none; --su-lift:0 10px 28px color-mix(in srgb, var(--su-lipc) 16%, transparent);
+  --su-tilt:-4deg; --su-av-ring:var(--su-stroke);
+}
+[data-look="parlour"] {
+  --su-font-h:'Lora', Georgia, serif; --su-hw:500; --su-hl:-.02em; --su-fvs:normal;
+  --su-bw:1.5px; --su-bc:var(--su-line); --su-r:20px; --su-r2:12px; --su-lip:0px;
+  --su-card-shadow:0 6px 18px color-mix(in srgb, var(--su-line) 16%, transparent);
+  --su-lift:0 14px 34px color-mix(in srgb, var(--su-line) 24%, transparent);
+  --su-tilt:-2deg; --su-av-ring:var(--su-bg);
+}
+[data-look="picnic"] {
+  --su-font-h:'Fraunces', Georgia, serif; --su-hw:520; --su-hl:-.02em; --su-fvs:"SOFT" 100, "WONK" 1;
+  --su-bw:0px; --su-bc:transparent; --su-r:28px; --su-r2:18px; --su-lip:0px;
+  --su-card-shadow:0 10px 30px color-mix(in srgb, var(--su-line) 15%, transparent), 0 1px 2px color-mix(in srgb, var(--su-line) 12%, transparent);
+  --su-lift:0 18px 40px color-mix(in srgb, var(--su-line) 26%, transparent);
+  --su-tilt:-3deg; --su-av-ring:var(--su-bg);
+}
+
+/* ---------- constants ---------- */
+:root {
+  --su-cherry:#F06C6A; --su-cherry-ink:#2B2620; --su-stem:#62A86A; --su-leaf:#3E8E57;
+  --su-spring:cubic-bezier(.34,1.56,.64,1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --su-spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1); }
+}

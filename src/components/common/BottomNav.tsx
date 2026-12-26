@@ -1,4 +1,3 @@
-
 import { House, Lightbulb, UserRound } from "lucide-react";
 
 export type Page = "Home" | "Ideas" | "Profile";
@@ -16,16 +15,19 @@ function BottomNav({ activePage, onNavigate }: BottomNavProps) {
   ];
 
   return (
-    <nav className="bottom-nav">
+    <nav className="bottom-nav" aria-label="Main navigation">
       {items.map(({ name, icon: Icon }) => (
         <button
           key={name}
+          type="button"
+          aria-label={name}
+          aria-current={activePage === name ? "page" : undefined}
           className={`bottom-nav-item ${
             activePage === name ? "active" : ""
           }`}
           onClick={() => onNavigate(name)}
         >
-          <Icon size={23} strokeWidth={1.8} />
+          <Icon size={23} strokeWidth={1.9} />
         </button>
       ))}
     </nav>

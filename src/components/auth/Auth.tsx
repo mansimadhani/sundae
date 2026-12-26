@@ -153,7 +153,7 @@ function Auth() {
 
         <p className="auth-switch">
           {isLogin ? "Don't have an account?" : "Already have an account?"}
-          <button
+          <button className="account-button"
             type="button"
             onClick={() => {
               setIsLogin(!isLogin);

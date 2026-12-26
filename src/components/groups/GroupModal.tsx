@@ -3,13 +3,16 @@ import { useState } from "react";
 import {
   X,
   Users,
-  Plus,
-  Link2,
   ArrowLeft,
   Copy,
   Check,
+  ChevronRight,
+  Sparkles,
+  Ticket,
 } from "lucide-react";
+
 import type { AppGroup } from "../../services/groupService";
+import Logo from "../common/Logo";
 
 interface GroupModalProps {
   onClose: () => void;
@@ -18,12 +21,7 @@ interface GroupModalProps {
   onJoin: (code: string) => Promise<AppGroup>;
 }
 
-function GroupModal({
-  onClose,
-  onCreate,
-  onLookup,
-  onJoin,
-}: GroupModalProps) {
+function GroupModal({ onClose, onCreate, onLookup, onJoin }: GroupModalProps) {
   const [view, setView] = useState<
     "options" | "create" | "join" | "confirm" | "success" | "joined"
   >("options");
@@ -35,11 +33,12 @@ function GroupModal({
   const [joinError, setJoinError] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Create the group in Firestore.
   const handleCreate = async () => {
     if (!groupName.trim() || loading) return;
 
     setLoading(true);
+    setJoinMessage("");
+    setJoinError(false);
 
     try {
       const group = await onCreate(groupName.trim());
@@ -58,7 +57,6 @@ function GroupModal({
     }
   };
 
-  // Look up the group before allowing the user to join.
   const handleLookup = async () => {
     if (!inviteCode.trim() || loading) return;
 
@@ -67,7 +65,7 @@ function GroupModal({
     setJoinError(false);
 
     try {
-      const group = await onLookup(inviteCode);
+      const group = await onLookup(inviteCode.trim());
 
       setGroupName(group.name);
       setView("confirm");
@@ -81,14 +79,13 @@ function GroupModal({
     }
   };
 
-  // Join only after the user confirms the group.
   const handleJoin = async () => {
     if (loading) return;
 
     setLoading(true);
 
     try {
-      const group = await onJoin(inviteCode);
+      const group = await onJoin(inviteCode.trim());
 
       setJoinMessage(`You've joined ${group.name}!`);
       setJoinError(false);
@@ -98,13 +95,11 @@ function GroupModal({
         error instanceof Error ? error.message : "Couldn't join that group."
       );
       setJoinError(true);
-      setView("confirm");
     } finally {
       setLoading(false);
     }
   };
 
-  // Copy the invite code.
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(inviteCode);
@@ -114,169 +109,219 @@ function GroupModal({
     }
   };
 
+  const goBack = () => {
+    setView(view === "confirm" ? "join" : "options");
+    setJoinMessage("");
+    setJoinError(false);
+  };
+
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div
-        className="group-modal"
-        onClick={(e) => e.stopPropagation()}
+        className={`group-modal group-modal-${view}`}
+        onClick={(event) => event.stopPropagation()}
       >
-        <button className="modal-close" onClick={onClose}>
-          <X size={20} />
-        </button>
+        {view !== "success" && view !== "joined" && (
+          <button
+            type="button"
+            className="modal-close"
+            onClick={onClose}
+            aria-label="Close"
+          >
+            <X size={22} />
+          </button>
+        )}
 
-        {view !== "options" &&
-          view !== "success" &&
-          view !== "joined" && (
-            <button
-              className="modal-back"
-              onClick={() => {
-                setView(view === "confirm" ? "join" : "options");
-                setJoinMessage("");
-                setJoinError(false);
-              }}
-            >
-              <ArrowLeft size={17} />
-              Back
-            </button>
-          )}
+        {view !== "options" && view !== "success" && view !== "joined" && (
+          <button type="button" className="modal-back" onClick={goBack}>
+            <ArrowLeft size={17} />
+            <span>back</span>
+          </button>
+        )}
 
         {view === "options" && (
-          <>
-            <div className="modal-icon">
-              <Users size={25} />
+          <div className="group-modal-options-content">
+            <div className="group-modal-logo">
+              <Logo size="large" />
             </div>
 
-            <h2>bring your people together</h2>
+            <h2>add a group</h2>
+
             <p className="modal-description">
-              Create a group or join one to start making plans.
+              start something new, or join a group with a code.
             </p>
 
             <button
+              type="button"
               className="group-modal-option"
               onClick={() => setView("create")}
             >
-              <Plus size={20} />
-              <div>
-                <strong>create a group</strong>
-                <span>Start planning with your friends</span>
-              </div>
+              <span className="group-option-icon create-icon">
+                <Sparkles size={25} strokeWidth={1.8} />
+              </span>
+
+              <span className="group-option-copy">
+                <strong className="option-title">create a group</strong>
+                <span>start fresh and invite friends</span>
+              </span>
+
+              <ChevronRight className="group-option-arrow" size={25} />
             </button>
 
             <button
+              type="button"
               className="group-modal-option"
               onClick={() => setView("join")}
             >
-              <Link2 size={20} />
-              <div>
-                <strong>join a group</strong>
-                <span>Enter an invite code from a friend</span>
-              </div>
+              <span className="group-option-icon join-icon">
+                <Ticket size={25} strokeWidth={1.8} />
+              </span>
+
+              <span className="group-option-copy">
+                <strong className="option-title">join a group</strong>
+                <span>use a 6-character invite code</span>
+              </span>
+
+              <ChevronRight className="group-option-arrow" size={25} />
             </button>
-          </>
+          </div>
         )}
 
         {view === "create" && (
-          <>
-            <div className="modal-icon">
-              <Plus size={25} />
+          <div className="group-modal-form-content">
+            <div className="group-modal-step-icon star">
+              <Sparkles size={25} />
             </div>
 
             <h2>create your group</h2>
+
             <p className="modal-description">
-              Give your group a name. You can invite friends afterward.
+              give it a name! you can invite friends afterward.
             </p>
 
             <label htmlFor="group-name">group name</label>
+
             <input
               id="group-name"
               className="group-modal-input"
               value={groupName}
-              onChange={(e) => setGroupName(e.target.value)}
+              onChange={(event) => setGroupName(event.target.value)}
               placeholder="e.g. weekend crew"
               autoFocus
             />
 
             {joinError && (
-              <p className="modal-description" role="alert">
+              <p className="group-modal-error" role="alert">
                 {joinMessage}
               </p>
             )}
 
             <button
+              type="button"
               className="group-modal-submit"
               onClick={handleCreate}
               disabled={!groupName.trim() || loading}
             >
               {loading ? "creating..." : "create group"}
             </button>
-          </>
+          </div>
         )}
 
         {view === "join" && (
-          <>
-            <div className="modal-icon">
-              <Link2 size={25} />
+          <div className="group-modal-form-content">
+            <div className="group-modal-step-icon ticket">
+              <Ticket size={25} />
             </div>
 
             <h2>join a group</h2>
+
             <p className="modal-description">
-              Enter the invite code shared by your friend.
+              enter the invite code shared by your friend.
             </p>
 
             <label htmlFor="invite-code">invite code</label>
+
             <input
               id="invite-code"
-              className="group-modal-input"
+              className="group-modal-input group-code-input"
               value={inviteCode}
-              onChange={(e) => {
-                setInviteCode(e.target.value.toUpperCase());
+              onChange={(event) => {
+                setInviteCode(event.target.value.toUpperCase());
                 setJoinMessage("");
                 setJoinError(false);
               }}
-              placeholder="Enter code"
+              placeholder="enter code"
+              maxLength={6}
               autoFocus
             />
 
             {joinError && (
-              <p className="modal-description" role="alert">
+              <p className="group-modal-error" role="alert">
                 {joinMessage}
               </p>
             )}
 
             <button
+              type="button"
               className="group-modal-submit"
               onClick={handleLookup}
               disabled={!inviteCode.trim() || loading}
             >
               {loading ? "searching..." : "find group"}
             </button>
-          </>
+          </div>
         )}
 
         {view === "confirm" && (
-          <>
-            <div className="modal-icon">
-              <Users size={25} />
-            </div>
-
+          <div className="group-modal-form-content">
             <h2>is this your group?</h2>
+
             <p className="modal-description">
-              We found a group with that invite code.
+              we found a group with that invite code.
             </p>
 
-            <div className="group-preview-card">
-              <Users size={22} />
-              <h3>{groupName}</h3>
-              <p>You've been invited to join this group!</p>
+            <div className="group-ticket group-preview-ticket">
+              <svg
+                className="group-ticket-outline"
+                viewBox="0 0 600 200"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="
+                    M 40 2
+                    H 560
+                    Q 598 2 598 40
+                    V 82
+                    A 18 18 0 0 0 598 118
+                    V 160
+                    Q 598 198 560 198
+                    H 40
+                    Q 2 198 2 160
+                    V 118
+                    A 18 18 0 0 0 2 82
+                    V 40
+                    Q 2 2 40 2
+                    Z
+                  "
+                />
+              </svg>
+
+              <div className="group-preview-ticket-content">
+                <Users size={34} strokeWidth={1.8} />
+                <h3>{groupName}</h3>
+                <p>you've been invited to join this group!</p>
+              </div>
             </div>
 
             {joinError && (
-              <p className="modal-description" role="alert">
+              <p className="group-modal-error" role="alert">
                 {joinMessage}
               </p>
             )}
 
             <button
+              type="button"
               className="group-modal-submit"
               onClick={handleJoin}
               disabled={loading}
@@ -285,6 +330,7 @@ function GroupModal({
             </button>
 
             <button
+              type="button"
               className="group-text-button"
               onClick={() => {
                 setView("join");
@@ -294,61 +340,108 @@ function GroupModal({
             >
               that's not the right group
             </button>
-          </>
+          </div>
         )}
 
         {view === "success" && (
-          <>
-            <div className="modal-icon">
-              <Check size={25} />
+          <div className="group-modal-success-content">
+            <div className="group-success-confetti" aria-hidden="true">
+              {Array.from({ length: 14 }).map((_, i) => (
+                <span key={i} />
+              ))}
+            </div>
+
+            <div className="group-success-logo">
+              <Logo size="large" />
             </div>
 
             <h2>your group is ready!</h2>
-            <p className="modal-description">
-              Share this code with your friends so they can join
-              <strong> {groupName}</strong>.
+
+            <p className="group-success-description">
+              share this code so your friends can join{" "}
+              <strong>{groupName}.</strong>
             </p>
 
-            <label>your invite code</label>
+            <div className="group-ticket">
+              <svg
+                className="group-ticket-outline"
+                viewBox="0 0 600 200"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="
+                    M 40 2
+                    H 560
+                    Q 598 2 598 40
+                    V 82
+                    A 18 18 0 0 0 598 118
+                    V 160
+                    Q 598 198 560 198
+                    H 40
+                    Q 2 198 2 160
+                    V 118
+                    A 18 18 0 0 0 2 82
+                    V 40
+                    Q 2 2 40 2
+                    Z
+                  "
+                />
+              </svg>
 
-            <div className="invite-code-box">
-              <span>{inviteCode}</span>
-              <button onClick={handleCopy} className="copy-button">
-                {copied ? <Check size={17} /> : <Copy size={17} />}
-                {copied ? "copied!" : "copy code"}
+              <div className="group-ticket-main">
+                <span className="group-ticket-label">invite code</span>
+                <strong>{inviteCode}</strong>
+              </div>
+
+              <div className="group-ticket-divider" />
+
+              <button
+                type="button"
+                className="group-ticket-copy"
+                onClick={handleCopy}
+                aria-label="Copy invite code"
+              >
+                {copied ? <Check size={26} /> : <Copy size={26} />}
+                <span>{copied ? "copied!" : "copy"}</span>
               </button>
             </div>
 
-            <p className="modal-description">
-              Your friends can enter this code when they choose "join a group"
+            <p className="group-success-hint">
+              your friends can enter this code when they choose "join a group"
               in Sundae.
             </p>
 
-            <button
-              className="group-modal-submit"
-              onClick={onClose}
-            >
-              done
-            </button>
-          </>
+            <div className="group-success-actions">
+              <button
+                type="button"
+                className="group-success-go"
+                onClick={onClose}
+              >
+                go to group
+              </button>
+            </div>
+          </div>
         )}
 
         {view === "joined" && (
-          <>
-            <div className="modal-icon">
-              <Check size={25} />
+          <div className="group-modal-form-content group-joined-content">
+            <div className="group-success-logo">
+              <Logo size="large" />
             </div>
 
             <h2>you're in!</h2>
+
             <p className="modal-description">{joinMessage}</p>
 
             <button
+              type="button"
               className="group-modal-submit"
               onClick={onClose}
             >
-              view group
+              go to group
             </button>
-          </>
+          </div>
         )}
       </div>
     </div>

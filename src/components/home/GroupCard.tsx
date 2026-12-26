@@ -16,15 +16,23 @@ interface GroupCardProps {
 
 function GroupCard({ group, onClick }: GroupCardProps) {
   return (
-    <button className="group-card" onClick={onClick}>
+    <button
+      type="button"
+      className="group-card"
+      onClick={onClick}
+    >
       <AvatarStack colors={group.colors} />
 
       <div className="group-card-info">
-        <h3>{group.name}</h3>
+        <h3 className="su-h">{group.name}</h3>
         <p>{group.members} members</p>
       </div>
 
-      <ArrowRight className="group-card-arrow" size={22} />
+      <ArrowRight
+        className="group-card-arrow"
+        size={20}
+        aria-hidden="true"
+      />
     </button>
   );
 }
